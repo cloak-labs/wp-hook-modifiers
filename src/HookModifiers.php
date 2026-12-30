@@ -88,7 +88,10 @@ class HookModifiers
     return function () {
       $hook_name = current_filter();
       $args = func_get_args();
-      $modifiersObject = $args[$this->modifiersArgPosition];
+      $modifiersObject = $args[$this->modifiersArgPosition] ?? null;
+      if (!is_array($modifiersObject)) {
+        return $args[0] ?? null;
+      }
 
       foreach ($this->modifiers as $modifier) {
         if (isset($modifiersObject["_$modifier"])) {
@@ -107,13 +110,13 @@ class HookModifiers
           if ($hasManyArgs) {
             $args[0] = apply_filters_ref_array($modified_hook, $args);
           } else {
-            $args[0] = apply_filters($modified_hook, $args);
+            $args[0] = apply_filters($modified_hook, $args[0]);
           }
         } else {
           if ($hasManyArgs) {
             do_action_ref_array($modified_hook, $args);
           } else {
-            do_action($modified_hook, $args);
+            do_action($modified_hook, $args[0]);
           }
         }
       }
